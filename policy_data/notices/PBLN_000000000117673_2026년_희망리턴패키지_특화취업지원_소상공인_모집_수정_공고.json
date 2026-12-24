@@ -7,9 +7,9 @@
   "note": "예산 소진시까지"
  },
  "eligibility": {
-  "business_status": [
-   "운영중"
-  ]
+  "min_age": 15,
+  "max_age": 69,
+  "requirements_unknown": "취업 의사가 있는 폐업(예정) 소상공인(만 15세 이상~만 69세 이하)"
  },
  "documents": [
   {

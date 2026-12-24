@@ -480,8 +480,15 @@ def fit_conditions(policy: dict[str, Any], user_profile: dict[str, Any]) -> list
 
     # ── 지역 ──
     # 화성시 서비스이므로 사용자는 화성시민으로 본다.
+    # 공고가 다른 시·군만 받는다고 못 박았으면 자격 판정(region)이 이미
+    # 불충족을 냈다. 제목의 [경기]만 보고 「화성시에서도 신청할 수 있습니다」
+    # 를 나란히 띄우면 안 된다.
+    allowed = _as_list((policy.get("conditions") or {}).get("region", {}).get("allowed"))
+    elsewhere = bool(allowed) and not any("화성" in str(name) for name in allowed)
     scope, region_name = _region_of(title)
-    if scope == "화성":
+    if elsewhere:
+        pass
+    elif scope == "화성":
         fits.append(_fit("region_fit", "지역", SATISFIED,
                          "화성시가 직접 하는 사업입니다", 3.0))
     elif scope == "경기":
@@ -523,8 +530,11 @@ def fit_conditions(policy: dict[str, Any], user_profile: dict[str, Any]) -> list
                              f"제조업 위주 사업으로 보입니다. {category}도 되는지 문의처에 확인해주세요",
                              3.0, value=0.35))
         else:
+            # 「제한 없이」라고 잘라 말하지 않는다. 우리가 아는 것은 지원대상
+            # 문장에 업종이 안 적혀 있다는 것까지다.
             fits.append(_fit("category_fit", "업종", SATISFIED,
-                             "업종 제한 없이 신청할 수 있는 사업입니다", 3.0, value=0.7))
+                             "지원대상에 업종 제한이 적혀 있지 않습니다" if target else
+                             "업종 제한이 있는지는 공고문에서 확인해주세요", 3.0, value=0.7))
 
     # ── 사업 목적 ──
     status = user_profile.get("business_status")

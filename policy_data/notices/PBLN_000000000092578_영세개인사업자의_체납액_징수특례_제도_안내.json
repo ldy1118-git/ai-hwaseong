@@ -10,9 +10,7 @@
   "entity_types": [
    "개인"
   ],
-  "business_status": [
-   "운영중"
-  ]
+  "requirements_unknown": "22.12.31. 까지 모든 개인사업 폐업 및 사업재기 및 취업 후 3개월 이상 근무중인 영세 개인사업자"
  },
  "documents": [
   {

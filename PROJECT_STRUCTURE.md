@@ -278,8 +278,7 @@ ai-hwaseong/
 ### backend/matching.py
 - 공고 JSON 로드 → `is_sosang()` 필터 → `score_policy()` 스코어링
 - 업종별 `CATEGORY_SIGNALS` 딕셔너리 (카페·음식점·소매업·제조업·기타 5종)
-- `INDUSTRY_ONLY` 패턴 → 업종 고정 공고는 `확인필요`로 분류
-- `classify_target()` 직접 사용 금지 (83건 중 76건 restricted 오류)
+- 자격은 `extract.py`의 `decide_eligibility()`가 정한다. 지원대상 문장에서 규칙이 못 읽은 말이 남으면 `확인필요`
 
 ### policy_data/ — 공고 수집·가공
 

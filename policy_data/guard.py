@@ -77,7 +77,8 @@ def measure() -> dict:
         per_notice[key] = [
             len(data.get("documents", [])),
             len(data.get("eligibility", {})),
-            1 if len(data.get("summary", "")) > 200 else 0,
+            # ☞ 가 둘이면 지원대상과 지원내용까지 들어 있다는 뜻이다
+            1 if data.get("summary", "").count("☞") >= 2 else 0,
         ]
 
     totals = [sum(v[i] for v in per_notice.values()) for i in range(3)]
