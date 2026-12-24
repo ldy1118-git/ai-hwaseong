@@ -529,11 +529,14 @@ def fit_conditions(policy: dict[str, Any], user_profile: dict[str, Any]) -> list
             fits.append(_fit("category_fit", "업종", NEEDS_CHECK,
                              f"제조업 위주 사업으로 보입니다. {category}도 되는지 문의처에 확인해주세요",
                              3.0, value=0.35))
-        else:
+        elif target:
             # 「제한 없이」라고 잘라 말하지 않는다. 우리가 아는 것은 지원대상
             # 문장에 업종이 안 적혀 있다는 것까지다.
             fits.append(_fit("category_fit", "업종", SATISFIED,
-                             "지원대상에 업종 제한이 적혀 있지 않습니다" if target else
+                             "지원대상에 업종 제한이 적혀 있지 않습니다", 3.0, value=0.7))
+        else:
+            # 지원대상을 모르면 충족이라고 하지 않는다.
+            fits.append(_fit("category_fit", "업종", NEEDS_CHECK,
                              "업종 제한이 있는지는 공고문에서 확인해주세요", 3.0, value=0.7))
 
     # ── 사업 목적 ──

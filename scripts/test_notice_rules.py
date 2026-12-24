@@ -87,7 +87,14 @@ def main() -> int:
     if revenue.get("max_annual_revenue_krw") != 104_000_000:
         wrong += 1
         print(f"✗ 매출 상한 {revenue.get('max_annual_revenue_krw')}")
-    print(f"{len(CASES) + 1}가지 중 틀린 것 {wrong}가지")
+    # 지원대상을 모르는 공고에서 「충족」이라고 하면서 확인하라고 하면 안 된다
+    unknown = match_policy({"notice_id": "TEST", "title": "화성시 지원사업 공고", "eligibility": {}, "summary": "설명만 있는 공고"}, OWNER)
+    mixed = [row["detail"] for row in unknown["condition_results"]
+             if row["status"] == "충족" and "확인해주세요" in row["detail"]]
+    if mixed:
+        wrong += 1
+        print(f"✗ 충족인데 확인하라는 문구 {mixed}")
+    print(f"{len(CASES) + 2}가지 중 틀린 것 {wrong}가지")
     return 1 if wrong else 0
 
 
