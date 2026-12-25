@@ -131,7 +131,7 @@ function Sources({ sources, onOpenNotice }) {
 
   // gap 이 10px 이상이어야 한다. `.tap` 이 위아래로 5px 씩 덮개를 까는데
   // 그보다 좁으면 줄바꿈됐을 때 아래윗줄 것이 겹쳐서, 제대로 눌러도 다른
-  // 공고가 열린다(project/CLAUDE.md 「누를 자리를 넓힐 때」).
+  // 공고가 열린다.
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
       <span className="text-[12px] text-warm-text flex-shrink-0">근거</span>

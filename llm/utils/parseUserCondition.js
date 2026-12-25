@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai'
 
 // gemini-2.5-flash: 이 API 키(AQ. 형식, 신규 발급)로는 404 반환 — 신규 사용자 제한
-// gemini-3.6-flash: 2026-07-21 출시 최신 workhorse 모델. 별칭 사용 금지(CLAUDE.md 규칙)
+// gemini-3.6-flash: 2026-07-21 출시 최신 workhorse 모델. 별칭 사용 금지
 export const MODEL_NAME = 'gemini-3.6-flash'
 
 const SYSTEM_INSTRUCTION = `당신은 소상공인 지원사업 매칭 시스템의 조건 파싱 모듈입니다.

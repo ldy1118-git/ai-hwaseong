@@ -264,7 +264,7 @@ function keywordScore(notice, keys) {
  * 목록형 질문이면 검색을 건너뛰고 상위 몇 건을 준다. `/api/match` 가
  * 이미 「접수중 먼저, 그 안에서 점수순」으로 정렬해서 보내주므로
  * 여기서 다시 sort 하지 않는다 — **받은 배열을 그 자리에서 바꾸면
- * 같은 객체를 나눠 쓰는 다른 화면의 순서까지 바뀐다**(project/CLAUDE.md).
+ * 같은 객체를 나눠 쓰는 다른 화면의 순서까지 바뀐다**.
  */
 export function retrieveNotices(question, matches, intent = detectIntent(question), today = todayISO()) {
   const open = openNotices(matches, today)

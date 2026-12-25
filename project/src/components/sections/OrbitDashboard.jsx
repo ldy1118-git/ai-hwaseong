@@ -594,7 +594,7 @@ export default function OrbitDashboard({ userProfile, prefetchedMatches, prefetc
    * 「확인필요」는 우리도 되는지 모른다는 뜻이지 안 된다는 뜻이 아니다.
    * 마감은 되돌릴 수 없어서, 될지도 모르는 것을 감추는 쪽이 더 나쁘다.
    * 카드에 판정 배지가 이미 붙으므로 사장님이 헷갈릴 일도 없다. 챗봇의
-   * 공고 검색도 같은 기준이다(project/CLAUDE.md 「챗봇이 읽는 것」).
+   * 공고 검색도 같은 기준이다.
    *
    * 「대상아님」은 뺀다. 이건 모르는 게 아니라 아는 것이다.
    *

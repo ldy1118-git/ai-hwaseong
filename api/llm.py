@@ -41,7 +41,7 @@ import urllib.request
 from _shared import Base, read_json, send_json
 
 # 별칭(gemini-flash-latest)은 시점에 따라 가리키는 모델이 바뀌어서
-# 벤치마크 결과 추적이 안 된다. 버전을 고정한다. (project/CLAUDE.md 규칙)
+# 벤치마크 결과 추적이 안 된다. 버전을 고정한다.
 GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 TIMEOUT = 55  # Vercel 무료 플랜 함수 실행 한도가 60초다
 
