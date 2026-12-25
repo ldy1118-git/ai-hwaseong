@@ -8,8 +8,8 @@
 >
 > 서비스명 **Mars-Fit** · 팀 임대윤 · 전서희 · 전성현 · [서비스 바로가기](https://ai-hwaseong-ten.vercel.app) · [수상 보도](https://www.hsj.co.kr/news/articleView.html?idxno=55485)
 
-차별점은 정보 나열이 아니라 신청 동행이다. 행정 용어를 쉽게 풀어주고,
-필요 서류를 어디서 어떻게 발급받는지까지 알려준다.
+신청까지 돕는 것이 이 서비스의 특징이다. 행정 용어를 쉬운 말로 풀어 주고,
+필요한 서류를 어디서 어떻게 발급받는지 알려 준다.
 
 ---
 
@@ -29,7 +29,7 @@ ai-hwaseong/
 ├── api/                 Vercel 서버리스 함수 (담당: 대윤)
 │   ├── match.py           매칭
 │   ├── glossary.py        용어 사전
-│   ├── llm.py             LLM 대리 호출 (API 키를 숨긴다)
+│   ├── llm.py             LLM 호출 프록시 (API 키를 숨긴다)
 │   ├── auth_kakao.py      카카오 로그인
 │   └── onboarding.py      온보딩 저장
 ├── llm/                 LLM / RAG (담당: 서희)
@@ -39,7 +39,7 @@ ai-hwaseong/
 │   ├── notices/           실제 공고 ← 서버가 기본으로 읽는 곳. 매일 새벽 갱신된다
 │   └── terms.json         행정용어 + 서류 (건수는 늘어난다. 여기 적지 않는다)
 ├── scripts/
-│   ├── preflight.py       시연 20분 전 점검. 실제로 누르는 경로를 그대로 밟는다
+│   ├── preflight.py       시연 20분 전 점검. 실제 사용 순서대로 기능을 확인한다
 │   ├── run_server.sh      리눅스 서버 실행
 │   └── test.bat           윈도우 실행
 ├── docs/
@@ -49,7 +49,7 @@ ai-hwaseong/
 ```
 
 개인정보(사업자등록증 이미지, 사용자 프로필)는 저장소에 두지 않는다.
-실제 파일은 `../_private_hwaseong/users/` 에 있고 `.gitignore`로도 막아뒀다.
+실제 파일은 `../_private_hwaseong/users/` 에 있고 `.gitignore`에도 넣어 두었다.
 서버는 `backend/users/` 를 필요할 때 자동으로 다시 만든다.
 
 ---
@@ -63,9 +63,9 @@ ai-hwaseong/
 ./scripts/run_server.sh 8123     # 포트 지정
 ```
 
-`OMP_NUM_THREADS=4` 가 스크립트에 박혀 있다. **반드시 필요하다.**
-이 서버는 코어가 80개라 제한하지 않으면 torch/OpenMP 스레드가 폭주해
-easyocr 호출이 CPU 0%인 채로 멈춘다(SIGTERM도 안 먹는다).
+스크립트에 `OMP_NUM_THREADS=4` 가 설정되어 있다. **반드시 필요하다.**
+이 서버는 코어가 80개라 스레드 수를 제한하지 않으면 torch/OpenMP 스레드가
+너무 많이 생겨 easyocr 호출이 CPU 0%인 채로 멈춘다(SIGTERM으로도 종료되지 않는다).
 
 ### 윈도우
 
@@ -99,16 +99,16 @@ OCR은 CPU로만 돌리므로(`gpu=False`) CPU 빌드 torch면 충분하다.
 | POST | `/api/user/load` | 기기별 프로필·채팅기록 조회 |
 | POST | `/api/user/save` | 프로필·채팅기록 저장 |
 | POST | `/api/business-registration` | 사업자등록증 → OCR → 프로필 자동 반영 (로컬 서버 전용. 사진을 저장하지 않는다) |
-| GET | `/api/terms` | 행정용어 사전 원본 (용어 31 + 서류 26) |
+| GET | `/api/terms` | 행정용어 사전 원본 (용어와 서류) |
 | POST | `/api/terms/lookup` | 공고문에 나온 용어만 + 서류 발급 방법 |
 
 ### 용어 사전은 복사하지 말 것
 
-`terms.json` 을 프론트로 복사해 두면 사전을 고쳤을 때 복사본이 조용히
-낡는다. `GET /api/terms` 로 받아 쓰면 원본 하나만 남는다.
+`terms.json` 을 프론트에 복사해 두면 사전을 고쳐도 복사본에는 반영되지
+않는다. `GET /api/terms` 로 받아 쓰면 원본 하나만 관리하면 된다.
 
-`POST /api/terms/lookup` 은 공고문에 **실제로 등장한** 용어만 골라준다.
-사전 전체를 LLM 프롬프트에 넣으면 토큰도 낭비고 엉뚱한 용어까지 끌어온다.
+`POST /api/terms/lookup` 은 공고문에 **실제로 등장한** 용어만 골라 준다.
+사전 전체를 LLM 프롬프트에 넣으면 토큰이 낭비되고, 공고와 관계없는 용어까지 설명에 섞인다.
 
 ```js
 const res = await fetch("http://127.0.0.1:8000/api/terms/lookup", {
@@ -128,25 +128,25 @@ const { terms, documents, glossary } = await res.json()
 
 ### 배포 (Vercel)
 
-`api/` 의 파이썬 서버리스 함수가 같은 도메인에서 API 를 서빙한다.
-프론트는 `/api/match` 처럼 **상대경로**로 부르면 된다. 호스트를 박아두면
+`api/` 의 파이썬 서버리스 함수가 같은 도메인에서 API 를 제공한다.
+프론트는 `/api/match` 처럼 **상대경로**로 부르면 된다. 호스트를 코드에 적어 두면
 배포 주소가 바뀔 때마다 다시 빌드해야 한다.
 
 | 경로 | 파일 | 비고 |
 |---|---|---|
-| `/api/health` | `api/health.py` | 배포 직후 여기부터 열어볼 것 |
+| `/api/health` | `api/health.py` | 배포 직후 가장 먼저 확인할 것 |
 | `/api/match` | `api/match.py` | 매칭. 외부 패키지 0개 |
 | `/api/terms` | `api/glossary.py` | 사전 원본 (GET) |
 | `/api/terms/lookup` | `api/glossary.py` | 공고에 나온 용어만 (POST). 같은 파일이다 |
-| `/api/llm` | `api/llm.py` | LLM 대리 호출 |
+| `/api/llm` | `api/llm.py` | LLM 호출 프록시 |
 
-**Vercel Hobby 요금제는 함수를 12개까지만 배포한다.** 13개가 되는 순간
-빌드가 통째로 실패해서 아무도 배포를 못 한다. 실제로 한 번 막혔다 —
-그래서 `/api/terms` 와 `/api/terms/lookup` 이 한 파일에 들어 있고,
-진단용 `ping` 은 `api/_ping.py` 로 내려두었다(밑줄로 시작하면 함수로 안
-센다. 쓸 일이 생기면 이름만 되돌린다).
+**Vercel Hobby 요금제는 함수를 12개까지만 배포한다.** 13개가 되면
+빌드 전체가 실패해서 아무도 배포할 수 없다. 실제로 한 번 겪었다.
+그래서 `/api/terms` 와 `/api/terms/lookup` 을 한 파일에 넣었고,
+진단용 `ping` 은 `api/_ping.py` 로 이름을 바꿔 제외했다(밑줄로 시작하는 파일은
+함수로 세지 않는다. 필요해지면 이름만 되돌린다).
 
-**함수를 새로 만들기 전에 세어볼 것.**
+**함수를 새로 만들기 전에 개수를 확인할 것.**
 
     ls api/*.py | grep -v '/_' | wc -l      # 12를 넘기면 안 된다
 
@@ -155,7 +155,7 @@ const { terms, documents, glossary } = await res.json()
 rewrites 가 경로를 이어준다.
 
 **API 키는 프론트에 두지 않는다.** `VITE_` 로 시작하는 환경변수는 빌드
-결과물에 그대로 박혀서, 배포하면 개발자도구를 여는 누구나 꺼낼 수 있다.
+결과물에 그대로 들어가서, 배포하면 누구나 개발자 도구에서 볼 수 있다.
 Vercel → Settings → Environment Variables 에 `GEMINI_API_KEY` 를 넣고
 프론트는 `/api/llm` 을 부른다.
 
@@ -168,7 +168,7 @@ const res = await fetch("/api/llm", {
 const { text } = await res.json()
 ```
 
-**OCR 은 Vercel 에 안 올라간다.** torch 가 1.4GB 라 함수 용량 한도(250MB)를
+**OCR 은 Vercel 에 배포할 수 없다.** torch 가 1.4GB 라 함수 용량 한도(250MB)를
 넘는다. 사업자등록증 인식은 로컬 서버(`./scripts/run_server.sh`)로 시연한다.
 
 배포된 함수는 매칭 이력을 남기지 않는다. 서버리스는 파일시스템이 읽기
@@ -176,9 +176,9 @@ const { text } = await res.json()
 
 ### 다른 포트에서 부를 때 (React 등)
 
-CORS를 열어놨다. Vite(5173)에서 이 서버(8000)를 그대로 부르면 된다.
+CORS를 허용해 두었다. Vite(5173)에서 이 서버(8000)를 그대로 부르면 된다.
 `Content-Type: application/json` 을 붙인 POST 는 브라우저가 OPTIONS 를
-먼저 보내는데, 서버가 그것도 받는다.
+먼저 보내는데, 서버가 이 요청도 처리한다.
 
 ```js
 const res = await fetch("http://127.0.0.1:8000/api/match", {
@@ -190,16 +190,16 @@ const { results } = await res.json()
 ```
 
 `user_profile` 의 키 이름은 아래를 그대로 써야 한다. 다른 이름으로 보내면
-**에러 없이 조용히 무시되고** 그 조건이 통째로 빠진다.
+**에러 없이 무시되고** 그 조건은 판정에서 빠진다.
 
 ```
 region  business_status  category  career_experience  asset_group
 age  business_period_months  annual_revenue_krw  marital_status  living_with_parents
 ```
 
-값 목록은 `policy_data/schema.md` 참고. 오타 하나면 아무도 매칭되지 않는다.
+값 목록은 `policy_data/schema.md` 참고. 값에 오타가 하나라도 있으면 매칭되지 않는다.
 
-결과 1건에 실려오는 신청 안내 필드는 이렇다. 없을 수도 있으니 확인하고 쓸 것.
+결과 1건에 들어 있는 신청 안내 필드는 다음과 같다. 값이 없을 수도 있으니 확인하고 쓸 것.
 
 ```
 apply_url      실제 접수 사이트 (source_url 은 공고 페이지라 다르다)
